@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>MANI • Advanced Calculator</title>
+<style>
+:root{--bg:#080d19;--panel:rgba(17,25,43,.86);--panel2:#111b30;--text:#f4f7ff;--muted:#8c9ab5;--accent:#55e6c1;--accent2:#5e8bff;--line:rgba(255,255,255,.09);--shadow:0 24px 70px rgba(0,0,0,.42)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#15284a 0,transparent 36%),radial-gradient(ellipse at 95% 90%,#123b3c 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;align-items:center;padding:22px}
+.wrap{width:min(100%,1060px)}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}.brand{font-weight:900;letter-spacing:2px;font-size:clamp(18px,3vw,25px)}.brand span{color:var(--accent)}.tag{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:3px}.actions{display:flex;gap:8px;flex-wrap:wrap}.smallbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:12px;cursor:pointer;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.calc,.history{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(18px);overflow:hidden}
+.screen{padding:22px 22px 18px;min-height:160px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line);position:relative}.mode{position:absolute;top:16px;left:20px;color:var(--accent);font-size:11px;letter-spacing:1.5px;font-weight:800}.expr{color:var(--muted);text-align:right;min-height:28px;overflow-wrap:anywhere;font-size:clamp(17px,3vw,22px)}.result{font-size:clamp(34px,6vw,54px);font-weight:750;text-align:right;letter-spacing:-1px;overflow-wrap:anywhere;margin-top:6px}.keys{padding:16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.key{min-height:58px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.045);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;transition:transform .12s,background .12s,border .12s;user-select:none}.key:hover{background:rgba(255,255,255,.10);border-color:rgba(85,230,193,.4)}.key:active{transform:scale(.96)}.key.fn{color:#a8baff;background:rgba(94,139,255,.10)}.key.op{color:var(--accent);background:rgba(85,230,193,.08)}.key.danger{color:#ff8eaa;background:rgba(255,80,120,.09)}.key.equal{background:linear-gradient(135deg,var(--accent),#8af3d5);color:#06141a;border:0;font-size:24px}.key.zero{grid-column:span 2}.key.wide{grid-column:span 2}
+.history{display:flex;flex-direction:column;min-height:100%}.histhead{padding:18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.histhead h3{margin:0;font-size:15px}.histlist{padding:12px;overflow:auto;max-height:520px}.histitem{padding:12px;border-radius:13px;cursor:pointer;border:1px solid transparent;margin-bottom:7px}.histitem:hover{background:rgba(255,255,255,.05);border-color:var(--line)}.hist-exp{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.hist-res{font-size:18px;font-weight:750;text-align:right;margin-top:4px}.empty{color:var(--muted);font-size:13px;text-align:center;padding:25px 8px}.foot{color:var(--muted);text-align:center;font-size:12px;margin-top:15px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#1a2942;border:1px solid var(--line);padding:11px 16px;border-radius:12px;pointer-events:none;transition:.2s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+.light{--bg:#edf2fa;--panel:rgba(255,255,255,.88);--panel2:#fff;--text:#101a2c;--muted:#65718a;--line:rgba(15,35,65,.12);--shadow:0 20px 60px rgba(20,40,80,.12);background:radial-gradient(ellipse at 10% 0%,#dce9ff 0,transparent 38%),radial-gradient(ellipse at 95% 90%,#d5fff2 0,transparent 35%),var(--bg)}
+.light .key{background:rgba(20,40,70,.035)}.light .key:hover{background:rgba(20,40,70,.08)}.light .histitem:hover{background:rgba(20,40,70,.05)}
+@media(max-width:800px){body{padding:14px;align-items:flex-start}.layout{grid-template-columns:1fr}.history{min-height:180px}.histlist{max-height:220px}.screen{min-height:145px}.keys{gap:8px;padding:12px}.key{min-height:54px;border-radius:13px;font-size:16px}.top{margin-bottom:12px}}
+@media(max-width:390px){.keys{gap:6px;padding:9px}.key{min-height:49px;font-size:15px}.screen{padding:18px 14px}.mode{left:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">MANI <span>CALC</span></div><div class="tag">ADVANCED • SMART • RESPONSIVE</div></div>
+    <div class="actions"><button class="smallbtn" id="angleBtn">DEG</button><button class="smallbtn" id="themeBtn" aria-label="Toggle theme">☼ Theme</button></div>
+  </header>
+  <main class="layout">
+    <section class="calc" aria-label="Calculator">
+      <div class="screen">
+        <div class="mode">SCIENTIFIC MODE</div>
+        <div class="expr" id="expression" aria-live="polite">0</div>
+        <div class="result" id="result">0</div>
+      </div>
+      <div class="keys" id="keys">
+        <button class="key danger" data-action="clear">AC</button><button class="key danger" data-action="delete">DEL</button><button class="key fn" data-value="(">(</button><button class="key fn" data-value=")">)</button><button class="key op" data-value="÷">÷</button>
+        <button class="key fn" data-value="sin(">sin</button><button class="key fn" data-value="cos(">cos</button><button class="key fn" data-value="tan(">tan</button><button class="key fn" data-value="√(">√</button><button class="key op" data-value="×">×</button>
+        <button class="key fn" data-value="asin(">sin⁻¹</button><button class="key fn" data-value="acos(">cos⁻¹</button><button class="key fn" data-value="atan(">tan⁻¹</button><button class="key fn" data-value="^2">x²</button><button class="key op" data-value="−">−</button>
+        <button class="key fn" data-value="log(">log</button><button class="key fn" data-value="ln(">ln</button><button class="key fn" data-value="π">π</button><button class="key fn" data-value="e">e</button><button class="key op" data-value="+">+</button>
+        <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key fn" data-value="%">%</button><button class="key op" data-value="!">!</button>
+        <button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key fn" data-value="Ans">Ans</button><button class="key op" data-value="×">×</button>
+        <button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key fn" data-value="±">±</button><button class="key op" data-value="÷">÷</button>
+        <button class="key zero" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key fn" data-value="^">xʸ</button><button class="key equal" data-action="equals">=</button>
+      </div>
+    </section>
+    <aside class="history">
+      <div class="histhead"><h3>Calculation History</h3><button class="smallbtn" id="clearHistory">Clear</button></div>
+      <div class="histlist" id="history"><div class="empty">Your calculations will appear here.</div></div>
+    </aside>
+  </main>
+  <div class="foot">Keyboard supported • DEG/RAD • Scientific functions</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const exprEl=document.getElementById('expression'), resultEl=document.getElementById('result'), keys=document.getElementById('keys'), historyEl=document.getElementById('history'), angleBtn=document.getElementById('angleBtn'), themeBtn=document.getElementById('themeBtn'), toastEl=document.getElementById('toast');
+  let expr='', ans=0, angle='DEG', justEvaluated=false, history=[];
+  const showToast=(msg)=>{toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toastEl.classList.remove('show'),1700)};
+  const render=()=>{exprEl.textContent=expr||'0';try{const v=calculate(expr);resultEl.textContent=expr&&Number.isFinite(v)?format(v):'0'}catch{resultEl.textContent='—'}};
+  const format=n=>{if(!Number.isFinite(n))return 'Error';if(Math.abs(n)<1e-12)return '0';return Number(n.toPrecision(12)).toString()};
+  const append=v=>{if(justEvaluated&&!['+','−','×','÷','^','!','%'].includes(v)){expr='';}justEvaluated=false;if(v==='±'){toggleSign();return}if(v==='Ans')v=format(ans);if(v==='^2')v='^2';expr+=v;render()};
+  const clear=()=>{expr='';justEvaluated=false;render()};
+  const del=()=>{expr=expr.slice(0,-1);justEvaluated=false;render()};
+  function toggleSign(){if(!expr){expr='−';render();return}const m=expr.match(/(\d*\.?\d+|π|e)$/);if(m){const start=m.index;expr=expr.slice(0,start)+(expr.slice(start).startsWith('−')?'':'−')+expr.slice(start)}else expr='−('+expr+')';render()}
+  function tokenize(s){
+    s=s.replace(/\s+/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'PI');
+    const tokens=[], re=/((?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|PI|Ans|[a-zA-Z]+|[()+\-*/^%!])/gy;let i=0;
+    while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw Error('Invalid input');tokens.push(m[0]);i=re.lastIndex}
+    return tokens;
+  }
+  function calculate(source){
+    if(!source)return 0;
+    let t=tokenize(source),p=0;
+    const isNum=x=>x==='PI'||x==='e'||x==='Ans'||/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x);
+    const starts=x=>isNum(x)||x==='('||['sin','cos','tan','asin','acos','atan','sqrt','√','log','ln'].includes(x);
+    // Insert implicit multiplication between number/close-paren and next number/function/paren.
+    const out=[];
+    for(let i=0;i<t.length;i++){const a=t[i],b=t[i+1];out.push(a);if(b&&((isNum(a)||a===')'||a==='!')&&starts(b)))out.push('*');}
+    t=out;
+    const peek=()=>t[p],take=()=>t[p++];
+    function primary(){
+      let x=take();if(x===undefined)throw Error('Incomplete');
+      if(x==='+')return unary();
+      if(x==='-')return -unary();
+      if(x==='('){let v=add();if(take()!==')')throw Error('Missing )');return v}
+      if(isNum(x)){if(x==='PI')return Math.PI;if(x==='e')return Math.E;if(x==='Ans')return ans;return Number(x)}
+      if(['sin','cos','tan','asin','acos','atan','sqrt','√','log','ln'].includes(x)){
+        if(take()!=='(')throw Error('Function needs (');let v=add();if(take()!==')')throw Error('Missing )');
+        const r=angle==='DEG'?Math.PI/180:1;
+        if(x==='sin')return Math.sin(v*r);if(x==='cos')return Math.cos(v*r);if(x==='tan')return Math.tan(v*r);
+        if(x==='asin')return Math.asin(v)/r;if(x==='acos')return Math.acos(v)/r;if(x==='atan')return Math.atan(v)/r;
+        if(x==='sqrt'||x==='√')return Math.sqrt(v);if(x==='log')return Math.log10(v);return Math.log(v);
+      }
+      throw Error('Unknown value');
+    }
+    function factorial(n){if(n<0||n>170||Math.floor(n)!==n)throw Error('Factorial requires integer 0–170');let v=1;for(let i=2;i<=n;i++)v*=i;return v}
+    function postfix(){let v=primary();while(peek()==='!'||peek()==='%'){let op=take();v=op==='!'?factorial(v):v/100}return v}
+    function power(){let v=postfix();if(peek()==='^'){take();v=Math.pow(v,unary())}return v}
+    function unary(){if(peek()==='+'){take();return unary()}if(peek()==='-'){take();return -unary()}return power()}
+    function mul(){let v=unary();while(peek()==='*'||peek()==='/'){let op=take(),b=unary();v=op==='*'?v*b:v/b}return v}
+    function add(){let v=mul();while(peek()==='+'||peek()==='-'){let op=take(),b=mul();v=op==='+'?v+b:v-b}return v}
+    const value=add();if(p<t.length)throw Error('Unexpected token');return value;
+  }
+  function evaluate(){try{const value=calculate(expr);if(!Number.isFinite(value))throw Error('Math error');const display=format(value);history.unshift({e:expr,r:display});history=history.slice(0,40);ans=value;expr=display;justEvaluated=true;render();renderHistory()}catch(e){showToast(e.message==='Math error'?'Math error': 'Check expression');}}
+  function renderHistory(){historyEl.innerHTML='';if(!history.length){historyEl.innerHTML='<div class="empty">Your calculations will appear here.</div>';return}history.forEach(item=>{const div=document.createElement('div');div.className='histitem';const a=document.createElement('div');a.className='hist-exp';a.textContent=item.e;const b=document.createElement('div');b.className='hist-res';b.textContent='= '+item.r;div.append(a,b);div.addEventListener('click',()=>{expr=item.e;justEvaluated=false;render()});historyEl.appendChild(div)})}
+  keys.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.action,v=b.dataset.value;if(a==='clear')clear();else if(a==='delete')del();else if(a==='equals')evaluate();else append(v)});
+  angleBtn.addEventListener('click',()=>{angle=angle==='DEG'?'RAD':'DEG';angleBtn.textContent=angle;render()});
+  themeBtn.addEventListener('click',()=>{document.body.classList.toggle('light');themeBtn.textContent=document.body.classList.contains('light')?'☾ Dark':'☼ Theme'});
+  document.getElementById('clearHistory').addEventListener('click',()=>{history=[];renderHistory();showToast('History cleared')});
+  document.addEventListener('keydown',e=>{if(/^[0-9.]$/.test(e.key))append(e.key);else if(e.key==='+')append('+');else if(e.key==='-')append('−');else if(e.key==='*')append('×');else if(e.key==='/'){e.preventDefault();append('÷')}else if(e.key==='^')append('^');else if(e.key==='('||e.key===')')append(e.key);else if(e.key==='Enter'||e.key==='='){e.preventDefault();evaluate()}else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();else if(e.key==='%')append('%')});
+  render();renderHistory();
+})();
+</script>
+</body>
+</html>
